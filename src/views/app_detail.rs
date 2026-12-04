@@ -1,4 +1,4 @@
-use crownos_apps_database::{App, Source};
+use crownos_apps_database::App;
 use crownui::{
     kit::{
         BadgeOptions, ButtonOptions, ButtonVariant, GradientStops, Theme, ToggleGroupOptions,
@@ -90,14 +90,9 @@ fn provide_app_accent(cx: &mut Cx, color: Color) {
 }
 
 fn preferred_source(cx: &mut Cx, store: Store, app: &App) -> usize {
-    store.sources.with_untracked(cx, |states| {
-        let installed = states.installed_source(app).map(|installed| installed.kind);
-        let position = |wanted: &dyn Fn(&Source) -> bool| app.sources.iter().position(wanted);
-        installed
-            .and_then(|kind| position(&|source| source.kind == kind))
-            .or_else(|| position(&|source| states.is_ready(source.kind)))
-            .unwrap_or_default()
-    })
+    store
+        .sources
+        .with_untracked(cx, |states| states.preferred_source(app))
 }
 
 fn toolbar(store: Store, homepage: Option<String>) -> impl View {

@@ -84,6 +84,7 @@ impl Store {
                 let state = states.get_mut(probe.kind);
                 state.ready = Some(probe.ready);
                 state.installed = probe.installed;
+                state.available = probe.available;
             }),
             QueueEvent::UpdatesChecked { kind, updates } => {
                 self.sources

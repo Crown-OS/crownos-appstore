@@ -10,6 +10,8 @@ pub struct Probe {
     pub kind: SourceKind,
     pub ready: bool,
     pub installed: HashSet<String>,
+    /// `None` when the source cannot list what it offers.
+    pub available: Option<HashSet<String>>,
 }
 
 /// Blocking: runs the package manager's listing commands.
@@ -21,10 +23,16 @@ pub fn probe(source: &dyn Source) -> Probe {
     } else {
         HashSet::new()
     };
+    let available = if ready {
+        source.available().unwrap_or_default()
+    } else {
+        None
+    };
     Probe {
         kind,
         ready,
         installed,
+        available,
     }
 }
 

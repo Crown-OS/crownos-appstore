@@ -42,6 +42,14 @@ impl Source for Pacman {
         capture("pacman", &["-Qnq"]).map(|output| first_column(&output))
     }
 
+    /// The packages in the sync databases, so a repository that is off
+    /// (`multilib` on most installs) does not count. An empty listing means
+    /// the databases were never synced, which says nothing about a package.
+    fn available(&self) -> Result<Option<HashSet<String>>, SourceError> {
+        let names = capture("pacman", &["-Slq"]).map(|output| first_column(&output))?;
+        Ok((!names.is_empty()).then_some(names))
+    }
+
     fn updates(&self) -> Result<Vec<PendingUpdate>, SourceError> {
         match capture("checkupdates", &[]) {
             Ok(output) => Ok(version_changes(SourceKind::Pacman, &output)),

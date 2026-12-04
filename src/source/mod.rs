@@ -36,6 +36,12 @@ pub trait Source: Sync {
 
     fn installed(&self) -> Result<HashSet<String>, SourceError>;
 
+    /// Every package this source can install right now, or `None` when it
+    /// cannot say up front (the package is looked up when the job runs).
+    fn available(&self) -> Result<Option<HashSet<String>>, SourceError> {
+        Ok(None)
+    }
+
     fn updates(&self) -> Result<Vec<PendingUpdate>, SourceError>;
 }
 

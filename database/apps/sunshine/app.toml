@@ -1,0 +1,19 @@
+id = "sunshine"
+name = "Sunshine"
+summary = "Stream games from this PC to Moonlight"
+description = "Sunshine is a self-hosted game stream host for Moonlight. It streams your desktop and games to phones, TVs and other computers with low latency and hardware encoding on AMD, Intel and Nvidia GPUs. Pair a client and configure it from the web interface."
+category = "games"
+theme_color = "#f89818"
+icon = "icon.png"
+homepage = "https://app.lizardbyte.dev/Sunshine"
+license = "GPL-3.0-only"
+keywords = ["stream", "moonlight", "gamestream", "remote"]
+
+# The pacman package is in the CachyOS repository, not in Arch.
+[[sources]]
+kind = "pacman"
+package = "sunshine"
+
+[[sources]]
+kind = "flatpak"
+package = "dev.lizardbyte.app.Sunshine"

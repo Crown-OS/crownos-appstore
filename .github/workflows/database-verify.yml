@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test the verifier
+        run: python3 -m unittest discover -s database/scripts -p 'test_*.py'
       - id: verify
         run: |
           if ! python3 database/scripts/verify-sources.py > report.txt; then

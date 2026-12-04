@@ -7,6 +7,7 @@ Prints one line per missing package and exits non-zero when any is missing.
 import json
 import pathlib
 import sys
+import time
 import tomllib
 import urllib.error
 import urllib.parse
@@ -15,15 +16,32 @@ import urllib.request
 APPS = pathlib.Path(__file__).resolve().parent.parent / "apps"
 
 TIMEOUT_SECONDS = 20
+ATTEMPTS = 3
+RETRY_DELAY_SECONDS = 5
 
 
-def fetch(url, headers=None):
+class Unavailable(Exception):
+    """The registry did not give a usable answer, so existence is unknown."""
+
+
+def fetch(url, headers=None, sleep=time.sleep):
+    """Returns (status, body). A 4xx other than 429 is an answer; timeouts,
+    connection errors, 429 and 5xx are retried, then raise Unavailable."""
     request = urllib.request.Request(url, headers={"User-Agent": "crownos-appstore", **(headers or {})})
-    try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-            return response.status, response.read()
-    except urllib.error.HTTPError as error:
-        return error.code, b""
+    reason = ""
+    for attempt in range(ATTEMPTS):
+        if attempt:
+            sleep(RETRY_DELAY_SECONDS * attempt)
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                return response.status, response.read()
+        except urllib.error.HTTPError as error:
+            if error.code != 429 and error.code < 500:
+                return error.code, b""
+            reason = f"HTTP {error.code}"
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            reason = str(error)
+    raise Unavailable(f"{url}: {reason}")
 
 
 def pacman_exists(name):
@@ -48,13 +66,27 @@ def snap_exists(name):
 CHECKS = {"pacman": pacman_exists, "aur": aur_exists, "flatpak": flatpak_exists, "snap": snap_exists}
 
 
-def main():
-    missing = []
-    for manifest in sorted(APPS.glob("*/app.toml")):
+def verify(checks=CHECKS, apps=APPS):
+    """Returns (missing, unchecked): packages confirmed absent, and packages
+    whose registry could not be reached."""
+    missing, unchecked = [], []
+    for manifest in sorted(apps.glob("*/app.toml")):
         app = tomllib.loads(manifest.read_text())
         for source in app["sources"]:
-            if not CHECKS[source["kind"]](source["package"]):
-                missing.append(f"{app['id']}: {source['kind']} package {source['package']} not found")
+            line = f"{app['id']}: {source['kind']} package {source['package']}"
+            try:
+                if not checks[source["kind"]](source["package"]):
+                    missing.append(f"{line} not found")
+            except (Unavailable, ValueError) as error:
+                unchecked.append(f"{line} could not be checked ({error})")
+    return missing, unchecked
+
+
+def main():
+    missing, unchecked = verify()
+    # Only confirmed misses fail the run; an unreachable registry must not
+    # open a "missing upstream" issue for a package that is fine.
+    print("\n".join(unchecked), file=sys.stderr)
     print("\n".join(missing) or "every source exists")
     return 1 if missing else 0
 

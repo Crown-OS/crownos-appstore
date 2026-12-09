@@ -10,7 +10,7 @@ use super::{
 /// `checkupdates` exits 2 when there is nothing to update.
 const NO_UPDATES: i32 = 2;
 
-/// The configured pacman repositories: Arch, CachyOS and `[crownos]`.
+/// The configured pacman repositories: Arch `core`, `extra` and `multilib`, and `[crownos]`.
 pub struct Pacman;
 
 impl Source for Pacman {

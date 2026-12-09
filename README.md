@@ -14,12 +14,12 @@ that ships both, in one Cargo workspace.
 
 | Source | Through | Needs a password |
 |---|---|---|
-| CrownOS Repos | `pacman`, via the privileged helper | yes |
-| AUR | `paru` or `yay`, elevating with `pkexec` | yes |
+| CrownOS Repos | `pacman` (Arch `core`, `extra`, `multilib` and `[crownos]`), via the privileged helper | yes |
+| AUR | `yay` or `paru`, elevating with `pkexec` | yes |
 | Flathub | `flatpak --user` | no |
 | Snap Store | `snap`, via the privileged helper | yes |
 
-A source whose tool is missing is set up on first use (flatpak, snapd, paru),
+A source whose tool is missing is set up on first use (flatpak, snapd, yay),
 then the app installs. Every operation runs in one queue, one at a time.
 Adding a source means a file in `src/source/`, a `SourceKind` variant in
 `crates/apps-database` and one arm in `source::backend`.

@@ -70,7 +70,7 @@ fn first_column(output: &str) -> HashSet<String> {
         .collect()
 }
 
-/// `name old -> new` lines, as `checkupdates` and `paru -Qua` print them.
+/// `name old -> new` lines, as `checkupdates` and `yay -Qua` print them.
 fn version_changes(kind: SourceKind, output: &str) -> Vec<PendingUpdate> {
     lines(output)
         .filter_map(|line| {

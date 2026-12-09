@@ -12,9 +12,9 @@ use crate::util::executable::is_on_path;
 const NO_UPDATES: i32 = 1;
 
 /// The helper CrownOS ships in `[crownos]`.
-const PREFERRED_HELPER: &str = "paru";
+const PREFERRED_HELPER: &str = "yay";
 
-/// The AUR, through paru or yay. Both build as the user and elevate with
+/// The AUR, through yay or paru. Both build as the user and elevate with
 /// pkexec, so they never wait on a terminal password prompt.
 pub struct Aur;
 
@@ -26,7 +26,7 @@ enum AurHelper {
 
 impl AurHelper {
     fn detect() -> Option<Self> {
-        [Self::Paru, Self::Yay]
+        [Self::Yay, Self::Paru]
             .into_iter()
             .find(|helper| is_on_path(helper.program()))
     }
@@ -63,7 +63,7 @@ impl AurHelper {
 }
 
 fn helper() -> AurHelper {
-    AurHelper::detect().unwrap_or(AurHelper::Paru)
+    AurHelper::detect().unwrap_or(AurHelper::Yay)
 }
 
 impl Source for Aur {

@@ -73,6 +73,18 @@ mod tests {
     }
 
     #[test]
+    fn blank_translated_text_reports_the_app_and_field() -> Result<(), CatalogError> {
+        let first = app("first", &[SourceKind::Pacman])?;
+        let mut second = app("second", &[SourceKind::Snap])?;
+        second.summary = "\u{a0}\t\u{2003}".into();
+        assert!(matches!(
+            validate(&[first, second]),
+            Err(CatalogError::EmptyField { app, field: "summary" }) if app == "second"
+        ));
+        Ok(())
+    }
+
+    #[test]
     fn accepts_a_clean_catalog() -> Result<(), CatalogError> {
         validate(&[
             app("a", &[SourceKind::Pacman])?,

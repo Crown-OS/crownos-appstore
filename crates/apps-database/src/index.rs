@@ -26,7 +26,7 @@ impl Index {
 
     pub fn encode(&self) -> Result<Vec<u8>, CatalogError> {
         let packed = postcard::to_stdvec(self)?;
-        Ok(zstd::encode_all(packed.as_slice(), COMPRESSION_LEVEL)?)
+        Ok(zstd::bulk::compress(&packed, COMPRESSION_LEVEL)?)
     }
 
     pub fn decode(compressed: &[u8]) -> Result<Self, CatalogError> {
@@ -78,6 +78,21 @@ mod tests {
     fn round_trips() -> Result<(), CatalogError> {
         let index = sample()?;
         assert_eq!(Index::decode(&index.encode()?)?, index);
+        Ok(())
+    }
+
+    #[test]
+    fn catalog_frames_record_their_size_and_keep_the_v1_format() -> anyhow::Result<()> {
+        for index in [Index::new(Vec::new()), sample()?] {
+            let packed = postcard::to_stdvec(&index)?;
+            let encoded = index.encode()?;
+            let size = zstd::zstd_safe::get_frame_content_size(&encoded);
+            assert_eq!(size.ok().flatten(), Some(u64::try_from(packed.len())?));
+            assert_eq!(zstd::decode_all(encoded.as_slice())?, packed);
+
+            let streamed = zstd::encode_all(packed.as_slice(), 1)?;
+            assert_eq!(Index::decode(&streamed)?, index);
+        }
         Ok(())
     }
 

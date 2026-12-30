@@ -16,6 +16,7 @@ jobs:
       # Build the two native binaries and the pinned snapd together.
       extra-pkgbuild: packaging/snapd
       package-names: crownos-appstore snapd
+      upstream-names: snapd
       packages: >-
         squashfs-tools libseccomp systemd-libs libcap apparmor git go go-tools
         systemd xfsprogs python-docutils autoconf-archive m4

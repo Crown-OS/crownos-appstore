@@ -91,6 +91,10 @@ __DEFINES__
        SNAPD_ENVIRONMENT_FILE=/etc/default/snapd
 
   cd cmd
+  local nvidia_support=--enable-nvidia-biarch
+  if [[ $CARCH == aarch64 ]]; then
+    nvidia_support=--disable-nvidia-biarch
+  fi
   autoreconf -i -f
   ./configure \
     --prefix=/usr \
@@ -99,7 +103,7 @@ __DEFINES__
     --libexecdir=/usr/lib/snapd \
     --with-snap-mount-dir=/var/lib/snapd/snap \
     --enable-apparmor \
-    --enable-nvidia-biarch \
+    "$nvidia_support" \
     --enable-merged-usr
   make $MAKEFLAGS
 }

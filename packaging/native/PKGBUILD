@@ -1,0 +1,21 @@
+# The ISO installs the desktop entry and polkit action from crownos-base.
+pkgname=crownos-appstore
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="The CrownOS App Store"
+arch=(x86_64 aarch64)
+url="https://github.com/Crown-OS/crownos-appstore"
+license=(MIT)
+depends=(gcc-libs glibc libglvnd libxkbcommon fontconfig vulkan-icd-loader wayland polkit pacman-contrib flatpak xdg-utils)
+optdepends=('snapd: apps from the Snap Store' 'paru: apps from the AUR' 'yay: apps from the AUR')
+makedepends=(cargo)
+
+build() {
+    cd "$startdir/../.." || return 1
+    CARGO_TARGET_DIR="$srcdir/target" cargo build --release --locked --bins
+}
+
+package() {
+    install -Dm755 -t "$pkgdir/usr/bin" "$srcdir/target/release/"{crownos-appstore,crownos-appstore-helper}
+    install -Dm644 "$startdir/../../LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -14,11 +14,11 @@ jobs:
     with:
       # The image supplies the App Store desktop entry and polkit policy.
       # Build the two native binaries and the pinned snapd together.
+      custom-pkgbuild: packaging/native
       extra-pkgbuild: packaging/snapd
       package-names: crownos-appstore snapd
       upstream-names: snapd
       packages: >-
         squashfs-tools libseccomp systemd-libs libcap apparmor git go go-tools
         systemd xfsprogs python-docutils autoconf-archive m4
-      depends: wayland libxkbcommon vulkan-icd-loader polkit pacman-contrib xdg-utils
     secrets: inherit
